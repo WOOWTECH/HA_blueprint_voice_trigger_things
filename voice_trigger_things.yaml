@@ -15,12 +15,7 @@ blueprint:
           name: 指令 (一行一句，不限數量)
           description: |
             在此輸入要觸發的完整語音句子，每行一個。
-            例如：
-              派對模式
-              關閉冷氣
-          default: |-
-            派對模式
-            關閉冷氣
+          default: 派對模式
           selector:
             text:
               multiple: true

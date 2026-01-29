@@ -1,6 +1,6 @@
 blueprint:
   name: 語音指令觸發多場景 / 多腳本（conversation 版）
-  description: 透過舊版 Conversation 語音指令，批次啟動 Scene 與 / 或 Script；支援時間 / 星期 / 全域條件與持久通知
+  description: 透過舊版 Conversation 語音指令，批次啟動 Scene 與 / 或 Script；支援時間 / 星期 / 全域條件
   domain: automation
   author: WOOW TECH CO., LTD. - Matt
 
@@ -23,7 +23,7 @@ blueprint:
             關閉冷氣
           selector:
             text:
-              multiple: true      # ← 可多行
+              multiple: true
 
     # ─── 目標 Scene / Script ──────────────
     target:
@@ -31,17 +31,16 @@ blueprint:
       icon: mdi:play-circle
       collapsed: true
       input:
-        target_scenes:
-          name: 執行 Scene
+        target_entities:
+          name: 目標 Scene / Script
+          description: 選擇要執行的 Scene 和/或 Script（可多選）
           default: []
           selector:
-            entity: { multiple: true, filter: { domain: scene } }
-
-        target_scripts:
-          name: 執行 Script
-          default: []
-          selector:
-            entity: { multiple: true, filter: { domain: script } }
+            entity:
+              multiple: true
+              filter:
+                - domain: scene
+                - domain: script
 
     # ─── 時間條件 (選填) ───────────────────
     condition_time:
@@ -86,41 +85,14 @@ blueprint:
           selector:
             condition: {}
 
-    # ─── 通知設定 (選填) ───────────────────
-    line_notify:
-      name: 通知設定 (選填)
-      icon: mdi:cellphone-message
-      collapsed: true
-      input:
-        send_line_notify:
-          name: 是否傳送通知
-          default: n
-          selector:
-            select:
-              options:
-                - { label: 是, value: y }
-                - { label: 否, value: n }
-        notify_title:
-          name: 通知標題
-          default: ""
-          selector: { text: {} }
-        notify_message:
-          name: 通知內容 (可寫 Jinja)
-          default: ""
-          selector: { text: {} }
-
 # ─── 變數 ────────────────────────────────
 variables:
-  _scenes: !input target_scenes
-  _scripts: !input target_scripts
-  _send_notify: !input send_line_notify
-  _notify_title: !input notify_title
-  _notify_message: !input notify_message
+  _targets: !input target_entities
 
 # ─── 觸發：Conversation (多指令) ──────────
 trigger:
   - platform: conversation
-    command: !input my_voice_trigger         # 支援多行清單
+    command: !input my_voice_trigger
 
 # ─── 條件：時間 / 星期 / Global ───────────
 condition:
@@ -132,40 +104,10 @@ condition:
 
 # ─── 動作 ────────────────────────────────
 action:
-  # 若 Scene 與 Script 均未指定 → 通知錯誤並停止
-  - if: "{{ _scenes|length == 0 and _scripts|length == 0 }}"
+  - if: "{{ _targets | length > 0 }}"
     then:
-      - service: persistent_notification.create
-        data:
-          title: "語音藍圖設定錯誤"
-          message: "Scene / Script 均未指定。"
-      - stop: 無動作
+      - service: homeassistant.turn_on
+        target:
+          entity_id: "{{ _targets }}"
 
-  # 執行 Scene（若有）
-  - if: "{{ _scenes|length > 0 }}"
-    then:
-      - service: scene.turn_on
-        target: { entity_id: "{{ _scenes }}" }
-
-  # 執行 Script（若有）
-  - if: "{{ _scripts|length > 0 }}"
-    then:
-      - service: script.turn_on
-        target: { entity_id: "{{ _scripts }}" }
-
-  # 持久通知（可選）
-  - if: "{{ _send_notify == 'y' }}"
-    then:
-      - service: notify.persistent_notification
-        data:
-          title: "{{ _notify_title | default('語音觸發執行完成', true) }}"
-          message: >
-            {% if _notify_message %}
-              {{ _notify_message }}
-            {% else %}
-              收到語音指令「{{ trigger.command }}」，已執行
-              {%- if _scenes|length > 0 %} Scene ×{{ _scenes|length }}{%- endif -%}
-              {%- if _scenes|length > 0 and _scripts|length > 0 %}、{%- endif -%}
-              {%- if _scripts|length > 0 %} Script ×{{ _scripts|length }}{%- endif -%}
-            {% endif %}
 mode: single

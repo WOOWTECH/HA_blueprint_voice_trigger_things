@@ -13,18 +13,14 @@
 
 ### 方法一：手動安裝
 
-1. 將 `voice_trigger_things.yaml` 複製到：
-   ```
-   /config/blueprints/automation/custom/
-   ```
-
-2. 重新載入 Blueprint：
-   - 前往「設定」→「自動化與場景」→「Blueprint」
-   - 點擊右上角選單，選擇「重新載入 Blueprint」
+1. 複製 `voice_trigger_things.yaml` 至 Home Assistant 的 `/config/blueprints/automation/woowtech` 目錄
+2. 重新載入自動化或重啟 Home Assistant
 
 ### 方法二：透過 URL 匯入
 
-在 Home Assistant 的 Blueprint 頁面，使用「匯入 Blueprint」功能，貼上本檔案的 Raw URL。
+1. 前往 **設定** > **自動化與場景** > **藍圖**
+2. 點擊 **匯入藍圖**
+3. 輸入藍圖 URL： https://github.com/WOOWTECH/HA_blueprint_voice_trigger_things/blob/main/voice_trigger_things.yaml
 
 ## 使用說明
 

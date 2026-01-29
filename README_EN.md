@@ -13,18 +13,14 @@ Trigger multiple Scenes and Scripts via voice commands using Home Assistant's Co
 
 ### Method 1: Manual Installation
 
-1. Copy `voice_trigger_things.yaml` to:
-   ```
-   /config/blueprints/automation/custom/
-   ```
-
-2. Reload Blueprints:
-   - Go to "Settings" → "Automations & Scenes" → "Blueprints"
-   - Click the menu in the top right, select "Reload Blueprints"
+1. Copy `voice_trigger_things.yaml` to your Home Assistant `/config/blueprints/automation/` directory
+2. Reload automations or restart Home Assistant
 
 ### Method 2: Import via URL
 
-On the Home Assistant Blueprints page, use "Import Blueprint" and paste the raw URL of this file.
+1. Go to **Settings** > **Automations & Scenes** > **Blueprints**
+2. Click **Import Blueprint**
+3. Enter the blueprint URL: https://github.com/WOOWTECH/HA_blueprint_voice_trigger_things/blob/main/voice_trigger_things.yaml
 
 ## Usage Guide
 
